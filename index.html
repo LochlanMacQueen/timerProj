@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <audio id="ding" preload="auto" src="assets/yourTimerIsDone.mp3"></audio>
+    <div id="clock" class="container time">
+        00:00:00
+    </div>
+    <div id="timeForm">
+        <input id="timeInput" placeholder="Enter time in HH:MM:SS" type="text">
+        <div class="container">
+            <button onclick="changeTime()">Save</button>
+            <button onclick="hideForm()">Cancel</button>
+        </div>
+    </div>
+    <div class="container">
+        <button class="start" onclick="startClock()">Start</button>
+        <button class="stop" onclick="stopClock()">Stop</button>
+        <button class="changeTime" onclick="showForm()">+/-</button>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

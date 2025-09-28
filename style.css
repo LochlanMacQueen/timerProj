@@ -1,0 +1,222 @@
+/* =========================
+   Theme tokens
+========================= */
+:root{
+    /* Colors */
+    --bg:#121213;
+    --text:#f3f3f3;
+  
+    /* Animated “rainbow” edge stops (desaturated like the site) */
+    --orange:#a2a2a2;
+    --yellow:#ffffff;
+    --green:#6e6e6e;
+    --blue:#c7c7c7;
+    --purple:#ffffff;
+    --pink:#838383;
+    --red:#acacac;
+  
+    /* Sizing knob for buttons */
+    --m:3rem;
+  
+    /* Surfaces */
+    --surface:#151516;
+    --surface-2:#1a1b1c;
+  
+    /* Focus ring */
+    --ring: rgba(59,130,246,.5);
+  }
+  
+  /* =========================
+     Page layout
+  ========================= */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; padding:0;
+    min-height:100svh;
+    background:var(--bg);
+    color:var(--text);
+    font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, "Courier New", monospace;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:1rem;
+  }
+  
+  /* Simple flex helper for your existing .container nodes */
+  .container{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:.75rem;
+    flex-wrap:wrap;
+  }
+  
+  /* =========================
+     Clock display
+  ========================= */
+  .time{
+    font-weight:600;
+    letter-spacing:.04em;
+    text-align:center;
+    /* Fluid size across layouts */
+    font-size:clamp(3.5rem, 12vw, 10rem);
+    line-height:1;
+    padding:.25em .4em;
+    background:linear-gradient(180deg,#141415, #111112);
+    border-radius:.6rem;
+    box-shadow:0 10px 30px rgba(0,0,0,.35) inset, 0 1px 0 rgba(255,255,255,.02);
+  }
+  
+  /* =========================
+     Buttons: animated border like deepworkdepot
+  ========================= */
+  button{
+    --btn-pad-y: calc(.5 * var(--m));
+    --btn-pad-x: calc(1 * var(--m));
+    --btn-radius: calc(.12 * var(--m));
+    --btn-border: calc(.08 * var(--m));
+  
+    position:relative;
+    cursor:pointer;
+    font-weight:500;
+    font-size:clamp(.9rem, 2.4vw, 1.05rem);
+    color:var(--text);
+    border: var(--btn-border) solid transparent;
+    border-radius: var(--btn-radius);
+    padding: calc(.36 * var(--m)) calc(.8 * var(--m));
+    background:
+      linear-gradient(var(--surface), var(--surface)) /* fill */,
+      linear-gradient(var(--surface) 50%, rgba(18,18,19,.6) 80%, rgba(18,18,19,0)) /* gloss */,
+      linear-gradient(90deg, var(--orange), var(--yellow), var(--green), var(--blue), var(--purple), var(--pink), var(--red)) /* edge */;
+    background-origin: border-box;
+    background-clip: padding-box, border-box, border-box;
+    background-size:200%;
+    animation:btn-edge 5s linear infinite;
+    transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+  }
+  
+  button::before{
+    content:"";
+    position:absolute;
+    left:50%;
+    bottom:-20%;
+    transform:translateX(-50%);
+    width:60%;
+    height:30%;
+    z-index:-1;
+    background:linear-gradient(90deg, var(--orange), var(--yellow), var(--green), var(--blue), var(--purple), var(--pink), var(--red));
+    background-size:200%;
+    filter:blur(calc(.8 * var(--m)));
+    animation:btn-edge 5s linear infinite;
+  }
+  
+  button:hover{ transform:translateY(-1px) }
+  button:active{ transform:translateY(0) scale(.99) }
+  button:focus-visible{
+    outline:2px solid transparent;
+    box-shadow:0 0 0 3px var(--ring);
+  }
+  
+  /* Optional semantic color hints for Start/Stop */
+  button.start{ }
+  button.stop{ }
+  button.changeTime{ }
+  
+  /* Disabled state if you ever disable Start at 0 */
+  button:disabled{
+    opacity:.45;
+    cursor:not-allowed;
+    animation:none;
+  }
+  
+  /* Edge animation */
+  @keyframes btn-edge{
+    0%{ background-position: 0 50%, 0 0, 0 0; }
+    100%{ background-position: 0 50%, 0 0, 200% 0; }
+  }
+  
+  /* Respect reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    button, button::before{ animation:none }
+    button{ transition:none }
+  }
+  
+  /* =========================
+     Time entry overlay
+  ========================= */
+  #timeForm{
+    display:none;                 /* toggled by JS */
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:flex;                 /* when shown, keep this flex; JS sets to block, so switch it to flex there if you prefer */
+    align-items:center;
+    justify-content:center;
+    padding:1rem;
+  }
+  
+  /* Backdrop */
+  #timeForm::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,.45);
+    backdrop-filter: blur(2px);
+  }
+  
+  /* We don’t have a wrapper element, so style the children as a vertical panel */
+  #timeForm > input,
+  #timeForm > .container{
+    position:relative;
+    z-index:1;
+    background:var(--surface-2);
+    border:1px solid rgba(255,255,255,.06);
+    box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  
+  /* Stack input over buttons so they read as one panel */
+  #timeForm{
+    gap:0;
+    flex-direction:column;
+  }
+  #timeForm > input{
+    width:min(90vw, 520px);
+    padding:.9rem 1rem;
+    font-size:clamp(1rem, 2.6vw, 1.1rem);
+    color:var(--text);
+    border-top-left-radius:.6rem;
+    border-top-right-radius:.6rem;
+    border-bottom-left-radius:0;
+    border-bottom-right-radius:0;
+    outline:none;
+  }
+  #timeForm > input::placeholder{ color:#9aa0a6 }
+  
+  #timeForm > .container{
+    width:min(90vw, 520px);
+    padding:.6rem;
+    border-top:0;
+    border-bottom-left-radius:.6rem;
+    border-bottom-right-radius:.6rem;
+  }
+  
+  /* =========================
+     Responsiveness
+  ========================= */
+  @media (max-width: 420px){
+    .container{ gap:.5rem }
+    button{ padding: calc(.32 * var(--m)) calc(.7 * var(--m)) }
+  }
+  
+  @media (max-height: 560px){
+    body{ gap:.5rem }
+    .time{ font-size:clamp(3rem, 10vw, 7rem) }
+  }
+  
+  /* Safe areas for fullscreen on phones */
+  @supports (padding:max(0px)){
+    body{ padding: max(0px, env(safe-area-inset-top)) max(0px, env(safe-area-inset-right)) max(0px, env(safe-area-inset-bottom)) max(0px, env(safe-area-inset-left)); }
+  }
+  
